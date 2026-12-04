@@ -1,8 +1,13 @@
 {
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "db.json"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "/api/index.cjs"
+      "destination": "/api"
     },
     {
       "source": "/(.*)",

@@ -1,6 +1,9 @@
+import { createRequire } from "module";
+import path from "path";
+import fs from "fs";
+
+const require = createRequire(import.meta.url);
 const jsonServer = require("json-server");
-const path = require("path");
-const fs = require("fs");
 
 const server = jsonServer.create();
 const dbPath = path.join(process.cwd(), "db.json");
@@ -16,4 +19,4 @@ server.use(
 );
 server.use(router);
 
-module.exports = server;
+export default server;
