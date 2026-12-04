@@ -1,59 +1,75 @@
-import { useState, useEffect } from "react";
+import Button from "@/Pages/Admin/Components/Button";
 
-import Input from "@/Pages/Auth/Components/Input";
-import Label from "@/Pages/Auth/Components/Label";
-import Button from "@/Pages/Auth/Components/Button";
-
-const MahasiswaModal = ({
-  isOpen,
-  isEdit,
-  form,
-  onChange,
-  onClose,
-  onSubmit
-}) => {
+const MahasiswaModal = ({ isOpen, isEdit, form, onChange, onClose, onSubmit }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-[rgba(0,0,0,0.3)] z-50">
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-md">
-        <div className="flex justify-between items-center p-4 border-b">
-          <h2 className="text-lg font-semibold">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-lg">
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-lg font-semibold">
             {isEdit ? "Edit Mahasiswa" : "Tambah Mahasiswa"}
-          </h2>
+          </h3>
           <button
+            type="button"
             onClick={onClose}
-            className="text-gray-600 hover:text-red-500 text-xl"
+            className="text-gray-400 hover:text-gray-600 text-xl font-bold"
           >
             &times;
           </button>
         </div>
 
-        <form onSubmit={onSubmit} className="p-4 space-y-4">
+        <form onSubmit={onSubmit} className="space-y-4">
+          {/* Input NIM */}
           <div>
-            <Label htmlFor="nama">Max SKS</Label>
-            <Input
-              type="number"
-              name="max_sks"
-              value={form.max_sks}
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              NIM
+            </label>
+            <input
+              type="text"
+              name="nim"
+              value={form.nim || ""}
               onChange={onChange}
-              placeholder="Masukkan Max SKS"
+              placeholder="Contoh: M021"
+              className="w-full border rounded px-3 py-2"
               required
             />
           </div>
+
+          {/* Input Nama */}
           <div>
-            <Label htmlFor="nama">Nama</Label>
-            <Input
-	            type="text"
-                name="nama"
-                value={form.nama}
-                onChange={onChange}
-                placeholder="Masukkan Nama"
-                required
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Nama
+            </label>
+            <input
+              type="text"
+              name="name"
+              value={form.name || ""}
+              onChange={onChange}
+              placeholder="Masukkan nama mahasiswa"
+              className="w-full border rounded px-3 py-2"
+              required
             />
           </div>
-          <div className="flex justify-end space-x-2">
-            <Button type="button" onClick={onClose}>
+
+          {/* Input Max SKS */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Max SKS
+            </label>
+            <input
+              type="number"
+              name="max_sks"
+              value={form.max_sks || ""}
+              onChange={onChange}
+              placeholder="Contoh: 24"
+              className="w-full border rounded px-3 py-2"
+              required
+            />
+          </div>
+
+          <div className="flex justify-end space-x-2 pt-2">
+            <Button type="button" variant="secondary" onClick={onClose}>
               Batal
             </Button>
             <Button type="submit">Simpan</Button>
