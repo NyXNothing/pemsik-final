@@ -1,22 +1,21 @@
 import { createRequire } from "module";
-import path from "path";
-import fs from "fs";
 
 const require = createRequire(import.meta.url);
 const jsonServer = require("json-server");
+const data = require("../db.json");
 
 const server = jsonServer.create();
-const dbPath = path.join(process.cwd(), "db.json");
-const data = JSON.parse(fs.readFileSync(dbPath, "utf-8"));
-const router = jsonServer.router(data);
-const middlewares = jsonServer.defaults();
+// Clone data agar aman di memori serverless
+const router = jsonServer.router(JSON.parse(JSON.stringify(data)));
 
-server.use(middlewares);
-server.use(
-  jsonServer.rewriter({
-    "/api/*": "/$1",
-  })
-);
+server.use(jsonServer.bodyParser);
+server.use((req, res, next) => {
+  // Hapus awalan /api agar cocok dengan endpoint di db.json
+  if (req.url.startsWith("/api")) {
+    req.url = req.url.replace(/^\/api/, "") || "/";
+  }
+  next();
+});
 server.use(router);
 
 export default server;
