@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { login } from "@/Utils/Apis/AuthApi";
+import { useNavigate, Navigate } from "react-router-dom";
+import { login } from "@/Utils/Hooks/Apis/AuthApi";
 
 
 import Input from "@/Pages/Auth/Components/Input";

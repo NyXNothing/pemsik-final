@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Card from "@/Pages/Admin/Components/Card";
 import Heading from "@/Pages/Admin/Components/Heading";
@@ -10,36 +10,39 @@ import {
   confirmUpdate,
 } from "@/Utils/Helpers/SwalHelpers";
 
+// 1. Ganti import API manual dengan custom hooks
 import {
-  getAllMahasiswa,
-  storeMahasiswa,
-  updateMahasiswa,
-  deleteMahasiswa,
-} from "@/Utils/Apis/MahasiswaApi";
+  useMahasiswa,
+  useStoreMahasiswa,
+  useUpdateMahasiswa,
+  useDeleteMahasiswa,
+} from "@/Utils/Hooks/useMahasiswa";
 
-import { toastSuccess } from "@/Utils/Helpers/ToastHelpers";
-import {useAuthStateContext} from "@/Utils/Contexts/AuthContext";
-
+import { toastError } from "@/Utils/Helpers/ToastHelpers";
+import { useAuthStateContext } from "@/Utils/Contexts/AuthContext";
 
 const Mahasiswa = () => {
   const { user } = useAuthStateContext();
   const navigate = useNavigate();
-  const [mahasiswa, setMahasiswa] = useState([]);
+
+  const { data: mahasiswa = [] } = useMahasiswa();
+  const { mutate: store } = useStoreMahasiswa();
+  const { mutate: update } = useUpdateMahasiswa();
+  const { mutate: remove } = useDeleteMahasiswa();
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEdit, setIsEdit] = useState(false);
   const [form, setForm] = useState({ nim: "", nama: "" });
 
-  const fetchMahasiswa = async () => {
-    getAllMahasiswa().then((res) => setMahasiswa(res.data));
-  };
-
-  useEffect(() => {
-    setTimeout(() => fetchMahasiswa(), 500);
-  }, []);
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const resetForm = () => {
+    setForm({ nim: "", nama: "" });
+    setIsEdit(false);
+    setIsModalOpen(false);
   };
 
   const openAddModal = () => {
@@ -54,48 +57,30 @@ const Mahasiswa = () => {
     setIsModalOpen(true);
   };
 
+  // 3. Gunakan mutasi store & update (hapus kode lama yang dobel)
   const handleSubmit = (e) => {
-  e.preventDefault();
-  if (!form.nim || !form.nama) {
-    toastError("NIM dan Nama wajib diisi");
-    return;
-  }
-
-  if (isEdit) {
-    confirmUpdate(() => {
-    updateMahasiswa(form.id, form);
-      toastSuccess("Data berhasil diperbarui");
-      setForm({ nim: "", nama: "" });
-      setIsEdit(false);
-      setIsModalOpen(false);
-    });
-  } else {
-    const exists = mahasiswa.find((m) => m.nim === form.nim);
-    if (exists) {
-      toastError("NIM sudah terdaftar!");
-      return;
-    }
-    storeMahasiswa(form);
-    toastSuccess("Data berhasil ditambahkan");
-    setForm({ nim: "", nama: "" });
-    setIsModalOpen(false);
-  }
-};
-
-  const handleDelete = (nim) => {
-  confirmDelete(() => {
-    deleteMahasiswa(nim);
-    toastSuccess("Data berhasil dihapus");
-  });
-
-
-    if (isConfirmed) {
-      const filtered = mahasiswa.filter((mhs) => mhs.nim !== nim);
-      setMahasiswa(filtered);
-      showSuccess("Data berhasil dihapus!");
+    e.preventDefault();
+    if (isEdit) {
+      confirmUpdate(() => {
+        update({ id: form.id, data: form });
+        resetForm();
+      });
     } else {
-      showError("Penghapusan data dibatalkan!");
+      const exists = mahasiswa.find((m) => m.nim === form.nim);
+      if (exists) {
+        toastError("NIM sudah terdaftar!");
+        return;
+      }
+      store(form);
+      resetForm();
     }
+  };
+
+  // 4. Gunakan mutasi remove dengan parameter id
+  const handleDelete = (id) => {
+    confirmDelete(() => {
+      remove(id);
+    });
   };
 
   return (
@@ -105,17 +90,17 @@ const Mahasiswa = () => {
           <Heading as="h2" className="mb-0 text-left">
             Daftar Mahasiswa
           </Heading>
-        {user.permission.includes("mahasiswa.create") && (
-          <Button onClick={openAddModal}>+ Tambah Mahasiswa</Button>
-        )}
+          {user.permission.includes("mahasiswa.create") && (
+            <Button onClick={openAddModal}>+ Tambah Mahasiswa</Button>
+          )}
         </div>
-        {user.permission.includes("mahasiswa.read") && (  
-        <MahasiswaTable
-          data={mahasiswa}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onDetail={(id) => navigate(`/admin/mahasiswa/${id}`)} // sesuaikan juga
-        />
+        {user.permission.includes("mahasiswa.read") && (
+          <MahasiswaTable
+            data={mahasiswa}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onDetail={(id) => navigate(`/admin/mahasiswa/${id}`)}
+          />
         )}
       </Card>
 

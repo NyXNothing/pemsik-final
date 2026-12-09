@@ -1,17 +1,13 @@
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+
 import Card from "@/Pages/Admin/Components/Card";
 import Heading from "@/Pages/Admin/Components/Heading";
 
-import { mahasiswaList } from "@/Data/Dummy";
-
-import { getMahasiswa } from "@/Utils/Apis/MahasiswaApi";
+import { getMahasiswa } from "@/Utils/Hooks/Apis/MahasiswaApi";
 import { toastError } from "@/Utils/Helpers/ToastHelpers";
 
 const MahasiswaDetail = () => {
-
-  useEffect(() => {
-    fetchMahasiswa();
-  }, [id]);
-
   const { id } = useParams();
   const [mahasiswa, setMahasiswa] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -21,12 +17,16 @@ const MahasiswaDetail = () => {
       const res = await getMahasiswa(id);
       setMahasiswa(res.data);
     } catch (err) {
-      toastError("Gagal mengambil data mahasiswa: ", err);
+      toastError("Gagal mengambil data mahasiswa");
     } finally {
       setLoading(false);
     }
   };
-  
+
+  useEffect(() => {
+    fetchMahasiswa();
+  }, [id]);
+
   if (loading) return <p className="text-center">Memuat data...</p>;
 
   if (!mahasiswa) return <p className="text-center">Data tidak ditemukan</p>;

@@ -22,6 +22,7 @@
         "dashboard.page",
         "mahasiswa.page",
         "mahasiswa.read",
+        "mahasiswa.create",
         "mahasiswa.update",
         "mahasiswa.delete"
       ]
